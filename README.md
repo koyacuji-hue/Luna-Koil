@@ -4,6 +4,8 @@ Luna Koil is a local AI assistant for Windows, made by Gorilla Works. You can ch
 
 **v0.4** · [MIT License](LICENSE)
 
+> **Status:** Luna currently runs as a local browser dashboard. A proper desktop application is in development and will replace the browser setup below.
+
 ## Quick start on Windows
 
 ### What you need
