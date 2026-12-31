@@ -1,0 +1,7 @@
+langchain
+langchain-community
+langchain-groq
+langgraph
+crewai
+python-dotenv
+rich

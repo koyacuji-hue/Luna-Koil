@@ -1,0 +1,267 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Luna Koil | Local AI Studio</title><style>
+:root{color-scheme:dark;--bg:#0c101a;--surface:#141c2b;--line:#2c3951;--text:#e7edff;--muted:#9baac6;--accent:#92b4ff;--mint:#7be4cf}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#202d48,var(--bg) 55%);color:var(--text);font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--line)}.brand{font-size:23px;font-weight:700;letter-spacing:.08em}.brand span{color:var(--accent)}.muted,small{color:var(--muted)}main{max-width:1160px;margin:auto;padding:26px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}button{background:#263552;border:1px solid #40547d;color:var(--text);border-radius:9px;padding:10px 13px;cursor:pointer;font:inherit}button:hover,button:focus-visible{outline:2px solid var(--accent)}button.primary{background:#b1c7ff;color:#15203a;font-weight:650;border:0}button[aria-selected=true]{background:#354c7d;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}section[hidden]{display:none}.panel{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:20px;margin-bottom:15px;box-shadow:0 12px 38px #0003}h1,h2,h3,p{margin-top:0}h1{font-size:29px;margin-bottom:7px}h2{font-size:19px}textarea,input,select{width:100%;background:#0e1523;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}textarea{min-height:85px;resize:vertical}label{display:block;color:var(--muted);margin:10px 0 7px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:2fr 1fr;gap:15px}.history{min-height:290px;max-height:56vh;overflow:auto}.bubble{padding:13px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#263956;margin-left:12%;color:white}.assistant{background:#1e293e;margin-right:10%}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px Consolas,monospace;color:#d0defa}.state{font-size:13px;color:var(--mint)}.job{border-top:1px solid var(--line);padding:12px 0}.job b{color:var(--accent)}.status{min-height:24px;color:var(--mint);margin-top:12px;white-space:pre-wrap}.warning{color:#ffd49b}.toggle{width:auto}.pill{color:var(--mint);font-size:12px;border:1px solid #365d60;padding:5px 9px;border-radius:999px}footer{color:var(--muted);font-size:12px;text-align:center;margin:24px}@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:15px}header{padding:15px}}
+.entry{border-left:3px solid #8499cb;margin:12px 0;padding:10px 14px;background:#ffffff06;overflow-wrap:anywhere}.entry.ok{border-color:#4adbbb}.entry.warning,.entry.permission{border-color:#f9be66}.entry.blocked,.entry.error{border-color:#ff7082}#panic{background:#642239;color:#ffe6eb;border:1px solid #ee768b}#mind .panel{margin-top:14px}#focus p{margin:2px 0 12px}#mind small{color:#b7c1d9}#timeline{max-height:55vh;overflow:auto}#mind pre{white-space:pre-wrap}header{flex-wrap:wrap;gap:8px}#pulseGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+#pulseGrid article{background:#10192a;padding:14px;border-radius:12px;border:1px solid #293953}
+#pulseGrid strong{display:block;font-size:1.45rem;letter-spacing:-.04em;margin:8px 0}
+#pulseGrid meter{width:100%;accent-color:#83dfce}
+#mind h2{letter-spacing:-.025em}#mind summary,#tasks summary{cursor:pointer;padding:10px 0;color:#c4d7ff}
+#phase4{border:1px solid currentColor;padding:6px 12px;border-radius:24px;font-weight:600}
+.blue4{color:#89bbff}.purple4{color:#c6a4ff}.green4{color:#69e8bb}.yellow4{color:#ffe07e}.orange4{color:#ffa761}.red4{color:#ff91a6}.grey4{color:#b0b8ca}
+#timeline .entry{border-left-color:currentColor}#timeline .entry div{color:#e1e9f9}#timeline small{color:inherit}
+#mind .row{flex-wrap:wrap}#mind .panel,#tasks .panel{min-width:0;overflow-wrap:anywhere}
+#mind input[type=number]{max-width:95px}#mind .grid{align-items:start}
+@media(max-width:690px){.grid{grid-template-columns:1fr!important}#mind .row>*{max-width:100%}.panel{padding:14px}#mind h1{font-size:1.45rem}}
+</style></head><body><header><div class="brand"><span>◉</span> LUNA KOIL <small style="font-size:.5em;letter-spacing:.05em">STUDIO</small></div><span class="pill" id="health">Connecting…</span><button id="panic">Emergency Stop</button></header><main>
+<div class="tabs" role="tablist" aria-label="Luna features"><button data-tab="chat" aria-selected="true">Chat</button><button data-tab="tasks" aria-selected="false">Automation</button><button data-tab="reasoning" aria-selected="false">Reasoning lab</button><button data-tab="desktop" aria-selected="false">Desktop lab</button><button data-tab="mind" aria-selected="false">Luna's Mind</button><button data-tab="about" aria-selected="false">System</button></div>
+<section id="chat"><div class="grid"><div class="panel"><h1>Talk to Luna</h1><p class="muted">Private, on-device conversation. No cloud fallback.</p><div class="row"><button id="new">New chat</button><select id="threads" aria-label="Previous chats" style="max-width:300px"><option value="">Previous chats</option></select><label><input class="toggle" type="checkbox" id="voice"> Read replies aloud (local voice)</label></div><div id="history" class="history" aria-live="polite"></div><label for="prompt">Your message</label><textarea id="prompt" maxlength="3000" placeholder="Ask Luna anything, or plan your next project. Ctrl+Enter to send."></textarea><div class="row"><button id="send" class="primary">Send message</button><button id="silence">Stop speaking</button><audio id="audio" controls hidden style="max-width:100%"></audio></div><div class="status" id="chatstatus"></div></div><aside class="panel"><h2>Memory</h2><p class="muted">Save stable preferences. Keep changing project facts dated and sourced.</p><textarea id="memory" maxlength="600" placeholder="I prefer typing and concise handovers."></textarea><button id="remember">Save note</button><p class="status" id="memstatus"></p><hr style="border:0;border-top:1px solid var(--line)"><h2>Modes</h2><p><b>Chat</b><br><small>Talk, reason and plan without taking actions.</small></p><p><b>Automation</b><br><small>Queue a bounded coding job with persistent results.</small></p><p><b>Desktop lab</b><br><small>Luna Hands validates and simulates commands; optionally replay plain text in a private native editor.</small></p></aside></div></section>
+<section id="tasks" hidden><div class="grid"><div class="panel"><h1>Automation queue</h1><p class="muted">Unlock Luna's Mind with the console code to see job history and approvals.</p><p class="muted">Luna Memory-backed memory, workspace checks and a persistent job runner. Run the disposable coding lab before using a real workspace.</p><label for="goal">Task goal</label><textarea id="goal" maxlength="800">Repair the score function so it combines both players' scores. Keep the API and test unchanged.</textarea><label for="project">Mode</label><select id="project"><option value="flutter-lab">Disposable Flutter lab (edits + tests)</option><option value="review">Read-only project review (proposal only)</option></select><div id="review" hidden><label for="path">Project folder explicitly selected by you</label><input id="path" placeholder="K:\My-project"><p class="warning">Reads eligible source/docs locally. Does not change the original project or run its code. OvO remains excluded until its separate go.</p><button id="index">Preview eligible files</button><pre id="indexout"></pre>
+<details><summary>Isolated multi-file development</summary>
+<p>Register this folder first. A new registration replaces its snapshot fingerprint. The current eligible files, including unsaved-to-Git changes on disk, form the baseline.</p>
+<button id="register4">Register and inspect</button><button id="revoke5">Revoke registration</button><pre id="map4"></pre>
+<label>Relative source paths, separated by commas<input id="files4" placeholder="src/cost.py, src/balance.py"></label>
+<label>Optional Python arithmetic examples by path<textarea id="checks4" placeholder='{"cost.py":[[[2,3],6],[[4,5],20]]}'></textarea></label>
+<p>Use the goal above. Only the scratch worktree changes. No project code runs. Review PLAN.json, PROPOSAL.diff and HANDOVER.md.</p>
+<button id="develop4">Request worktree patch</button></details><label><input type="checkbox" class="toggle" id="ack"> I approve this folder for local read-only review.</label></div><button id="queue" class="primary">Queue task</button><details style="margin-top:16px"><summary>Generate a one-file scratch edit</summary><p class="muted">Select Read-only project review above, approve the folder, enter one small file path (relative to the project) and a goal. Luna saves the proposed replacement and diff in its own scratch folder. Original stays untouched.</p><label for="editfile">Relative file path</label><input id="editfile" placeholder="src/example.py"><label for="examples3">Optional numeric tests for a single Python arithmetic function. At least two input/output pairs.</label><input id="examples3" placeholder="[[[3,4],12],[[2,5],10]]"><button id="edit" style="margin-top:8px">Generate scratch edit</button><pre id="editout"></pre></details><p class="status" id="taskstatus"></p><h2>Recent jobs</h2><div id="compare5"></div><div id="jobs"></div></div><aside class="panel"><h2>Field kit · Flutter</h2><p>Repair signed unit changes, add a detail page and calculate a total. Run offline tests in a disposable Git worktree.</p>
+<label>Screen name<input id="screen4" value="Supplies" maxlength="15"></label>
+<label>Multiplier<input id="rate4" type="number" min="1" max="99" value="3"></label>
+<button id="lab4">Request development run</button><h2>Live task log</h2><p class="muted">One task at a time. Stop and resume with fresh scratch state. Copy the checkpoint path for handover.</p><pre id="events"></pre></aside></div></section>
+<section id="reasoning" hidden><div class="grid"><div class="panel"><h1>Reasoning lab</h1><p class="muted">Set an unfamiliar data task. Luna generates two possible strategies, predicts the result type, executes bounded in-memory operations, and verifies independently. No project, shell or internet access.</p><label for="reasonGoal">Objective</label><input id="reasonGoal" maxlength="500" value="Total rehearsal minutes by zone"><label for="reasonData">Input JSON</label><textarea id="reasonData" maxlength="4000" style="min-height:130px">[{"zone":"north","minutes":4},{"zone":"south","minutes":3},{"zone":"north","minutes":8}]</textarea><label for="verifyKind">Verifier type</label><select id="verifyKind"><option value="exact">Exact expected JSON</option><option value="criteria">Independent criteria array</option></select><label for="reasonExpected">Verification contract (not shown to planner)</label><textarea id="reasonExpected" maxlength="2500">{"north":12,"south":3}</textarea><button id="runReasoning" class="primary">Plan, execute and verify</button><p id="reasonStatus" class="status" role="status"></p><pre id="reasonOutput"></pre></div><aside class="panel"><h2>Decision evidence</h2><p>While a task runs, open <b>Luna's Mind</b> to see validated alternatives, predicted types, actions, independent checks and security warnings. Confidence is limited to the stated verifier, not a guarantee a task is correct.</p><div id="reasonCards"></div><small>Output is withheld if verification fails. No private model reasoning is displayed.</small></aside></div></section><section id="desktop" hidden><div class="grid"><div class="panel"><h1>Luna Hands desktop lab</h1><p class="warning">No global desktop capture or input. Validate plans, then optionally replay a reviewed draft into a private native Windows editor.</p><p class="muted">Ask Luna to plan typing into the synthetic 800 × 600 editor, then review Luna Hands's validated action list.</p><label for="desktopgoal">Draft goal</label><input id="desktopgoal" maxlength="500" value="Draft a short note about tomorrow's plans"><button id="plan" class="primary" style="margin-top:10px">Generate dry-run plan</button><label for="commands">Luna Hands commands (editable)</label><textarea id="commands" maxlength="2000" style="min-height:140px">click 100 150
+type "Hello from Luna"
+done "Draft ready"</textarea><button id="preview">Validate and simulate</button><p class="status" id="desktopstatus"></p><pre id="steps"></pre></div><aside class="panel"><h2>Simulated editor</h2><div style="height:220px;background:#0f1522;border:1px dashed #4c6597;border-radius:10px;padding:14px;white-space:pre-wrap" id="draft"></div><p class="muted" style="margin-top:12px" id="eventcount">No events yet.</p><label><input type="checkbox" id="ocr"> Check private editor with local OCR</label><button id="native">Replay reviewed draft in native editor</button><pre id="nativeout"></pre></aside></div><div class="panel" style="margin-top:15px"><h2>Supervised browser perception</h2><p>Disposable, owned Edge fixture only. Luna uses real target-scoped mouse and keyboard actions, then verifies DOM readback and rendered screenshot OCR. No personal tabs, real desktop input or outside URLs.</p><label for="browserText">Synthetic text (uppercase letters, digits, spaces; 1–40)</label><input id="browserText" maxlength="40" value="LUNA TEST"><button id="runBrowser" class="primary" style="margin-top:10px">Approve and run browser lab</button><pre id="browserOutput"></pre></div><div class="panel"><h2>Local screenshot understanding</h2><p>Select a screenshot or image yourself. Luna analyses a downscaled PNG crop privately with the installed projector. No automatic screen capture, network upload, or action from image text.</p><p id="visionMode" class="warning">Checking mode…</p><label for="visionFile">Choose image (max 5 MB)</label><input id="visionFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="visionPreview" alt="Exact downscaled image selected for local analysis" hidden style="max-width:100%;max-height:260px;border:1px solid var(--line);margin-top:10px"><label for="visionQuestion">What should Luna inspect?</label><input id="visionQuestion" maxlength="500" value="Describe the visible objects and layout"><button id="runVision" class="primary" disabled style="margin-top:10px">Approve local image analysis</button><pre id="visionResult"></pre></div></section>
+<section id="about" hidden><div class="panel"><h1>One local workspace</h1><p class="muted">Existing Qwen model · Luna chat · Luna Memory workspace/memory modules · Luna Hands desktop simulator and native scratch editor</p><button id="refresh">Refresh status</button><pre id="system"></pre><p>Offline-only inference. Speak uses an installed Windows local voice. No microphone or remote voice by default. Actual project execution is restricted to the supplied disposable lab. No unrestricted shell, external communication, payments, or live desktop automation.</p><p>All workspace policy, local memory, and desktop simulation modules are built in.</p></div></section>
+<section id="mind" hidden>
+<div class="panel"><div class="row"><h1>Luna's Mind</h1><span class="pill" id="mode">Locked</span><button id="pauseAll">Pause</button><button id="continueAll">Continue</button></div>
+<p class="muted">Local evidence and decisions · No private reasoning or screenshot history · UTC</p>
+<div class="row"><button id="unlock">Unlock with console code</button><button id="lockMind">Lock</button><button id="observe">Observe once</button><span id="signal" role="status"></span></div>
+<pre id="observation"></pre></div>
+<div id="private" hidden>
+<div class="panel"><div class="row"><h2>Live status</h2><span id="phase4" role="status"></span></div>
+<div id="pulseGrid"></div><p id="active4"></p><p id="mood4" class="muted"></p>
+<details><summary>Recent checks and recovery</summary><div id="lessons4"></div></details>
+<details><summary>Verify two Windows editors and Edge</summary><p>Use a synthetic uppercase marker. No global input.</p>
+<input id="marker4" value="LUNA" maxlength="20"><button id="pair4">Request supervised check</button><p id="result4"></p></details></div>
+<div class="grid"><div class="panel"><h2>Owner notes</h2><p>Matching topics inform local chat for 30 days. Notes stay here until deleted. No credentials.</p>
+<label>Topic<input id="topic4" maxlength="50"></label><label>Note<textarea id="body4" maxlength="240"></textarea></label>
+<button id="note4">Save or replace</button><div id="notes4"></div></div>
+<div class="panel"><h2>Recurring health review</h2><p>Count unfinished tasks while idle. Honors quiet hours. Only runs while Luna is open. Limits apply to this review.</p>
+<div class="row"><label>Minutes <input id="every4" type="number" value="30"></label><label>Runs <input id="count4" type="number" value="4"></label></div>
+<div class="row"><label>Max CPU % <input id="cpu4" type="number" value="75"></label><label>Max GPU % <input id="gpu4" type="number" value="75"></label><label>Min free GiB <input id="ram4" type="number" value="3"></label></div>
+<button id="schedule4">Authorize schedule</button><button id="cancel4">Cancel schedule</button><p id="due4"></p></div></div><div class="panel"><h2>Goals and reminders</h2><p class="muted">Local suggestions only. Due reminders appear while idle with proactive mode on. Quiet hours use local time. Proactive mode checks for due goals and unfinished work every 30 seconds while running. It writes local review notices only.</p>
+<div class="row"><input id="label3" placeholder="Goal to revisit" maxlength="120"><label>Priority 1–5 <input id="priority3" type="number" min="1" max="5" value="3"></label><label>In minutes <input id="minutes3" type="number" min="0" max="525600" value="30"></label><button id="add3">Schedule</button></div>
+<div class="row"><label>Quiet from <input id="start3" type="number" min="0" max="23"></label><label>Until <input id="end3" type="number" min="0" max="23"></label><button id="quiet3">Save hours</button></div>
+<p id="advice3"></p><div id="goals3"></div></div>
+<div class="panel"><h2>Strategy evidence</h2><p id="summary3"></p><div id="patterns3"></div><details><summary>Prediction history · latest 100</summary><div id="trials3"></div></details></div>
+<div class="grid"><article class="panel"><h2>Attention</h2><div id="focus"></div></article>
+<aside class="panel"><h2>Decisions</h2><div id="decisions"></div><h2>Local controls</h2>
+<label>Monitor retention <select id="days"><option>1</option><option>7</option><option>30</option><option>90</option></select> days</label>
+<button id="saveDays">Apply</button><p><label>Personality <select id="tone"><option>balanced</option><option>brief</option><option>warm</option></select></label><button id="applyTone">Save tone</button></p><details><summary>Tool permissions</summary><pre id="tools"></pre></details></aside></div>
+<div class="panel"><h2>Learning and personality (optional)</h2><p class="muted">Simulated states, not feelings or consciousness. Opt-in learning records operation templates with limited literals, objective and input-shape hashes, verification outcomes and timing. No raw inputs or outputs in strategy records. No model weights change.</p><div class="grid"><div><label><input type="checkbox" class="toggle" id="learnOpt"> Learn from independent outcomes</label><label><input type="checkbox" class="toggle" id="emotionOpt"> Show simulated emotional state</label><label><input type="checkbox" class="toggle" id="curiosityOpt"> Suggest alternatives after failures</label><label><input type="checkbox" class="toggle" id="proactiveOpt"> Optional in-app conversation prompts</label><label for="restInterval">Rest reminder interval</label><select id="restInterval"><option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select><div class="row" style="margin-top:12px"><button id="savePersona">Save opt-in settings</button><button id="loadExperience">Review evidence</button></div><p class="status" id="personaStatus"></p></div><div><h3>Current signals</h3><div id="personaSignal" class="muted"></div><h3>Measured strategy history</h3><div id="strategyStats"></div><div id="experienceRows"></div></div></div></div><div class="panel"><div class="row"><h2>Activity timeline</h2><select id="filter4" aria-label="Activity filter"><option value="">All activity</option><option>Evaluating</option><option>Planning</option><option>Verified</option><option>Uncertain</option><option>Security warning</option><option>Blocked or failed</option></select><button id="export4">Export event counts</button><input id="query"  placeholder="Search evidence or status" aria-label="Search timeline"></div><div id="timeline"></div></div></div></section><footer>Luna · local-first · user-directed · private</footer></main>
+<script>
+const $=id=>document.getElementById(id);let key=location.hash.slice(1)||sessionStorage.getItem('lunaSession')||'';if(location.hash){sessionStorage.setItem('lunaSession',key);history.replaceState(null,'',location.pathname)}
+let thread=sessionStorage.getItem('lunaThread')||crypto.randomUUID().replaceAll('-','');let loading=false;sessionStorage.setItem('lunaThread',thread);
+let owner='',lastPending='',refreshing=false,ownerExpires=0
+async function raw(op,data={}){
+ const r=await fetch('/api',{method:'POST',headers:{Authorization:key,'Content-Type':'application/json'},body:JSON.stringify({...data,op,owner})})
+ if(!r.ok)throw Error('Request refused or unavailable. Check access, policy and local runtime.')
+ return r.json()
+}
+async function authenticate(){
+ if(owner&&Date.now()<ownerExpires)return
+ const code=prompt('Enter the owner code shown in the Luna console')
+ if(!code)throw Error('Locked')
+ owner=(await raw('unlock',{code})).ticket;ownerExpires=Date.now()+14*60*1000;experienceLoaded=false
+}
+async function api(op,data={}){
+ const r=await raw(op,data)
+ if(!r?.approval)return r
+ await authenticate()
+ const yes=confirm('Allow once?\n'+r.description+'\nCancel denies this action.')
+ const v=await raw(yes?'allow':'deny',{id:r.approval})
+ if(!yes)throw Error('Action denied.')
+ return v
+}
+$('revoke5').onclick=async()=>{try{await api('unregister',{project:$('path').value.trim()});status('map4','Registration revoked. Prior artifacts retained.')}catch(err){status('map4',err.message)}}
+let cache3=''
+function paint3(r){
+ const v=r.learning3, g=r.reminders
+ const changes=JSON.stringify([v,g])
+ if(cache3===changes)return
+ cache3=changes
+ $('start3').value=g.hours.start;$('end3').value=g.hours.end
+ status('advice3',g.unfinished+' unfinished jobs. '+(g.suggest.length?'Next reminder · '+g.suggest[0].label:''))
+ for(const id of ['patterns3','trials3','goals3'])$(id).replaceChildren()
+ for(const x of g.items){
+ const row=el('div','','entry'),b=el('button','Mark done')
+ b.onclick=()=>actionUI(()=>raw('reminder',{done:true,id:x.id}))
+ row.append(el('p','P'+x.priority+' · '+new Date(x.due*1000).toLocaleString()+' · '+x.label),b)
+ $('goals3').append(row)}
+ if(!v.enabled){status('summary3','Learning off. No strategy reuse or new trial records.');return}
+ const n=v.trials.length,hits=v.trials.filter(x=>x.retrieved).length
+ status('summary3',n+' trials · '+hits+' verified reuses · Brier score '+(v.brier??'pending')+' (lower is better). Forecast uses past outcomes for the same objective and data shape. '+v.repeated.map(x=>x.reason+' × '+x.n).join(' · '))
+ $('summary3').append(el('p','Brier by prior trials · '+v.calibration.map(x=>x.bucket+' trials: '+x.score+' (n='+x.samples+')').join(' · ')))
+ for(const x of v.patterns){
+ const row=el('div','','entry '+(x.retired||x.expired?'warning':'ok'))
+ row.append(el('div','#'+x.id+' · '+x.ops.join(' → ')+' · '+x.wins+' verified / '+x.losses+' missed'))
+ if(x.retired||x.expired)row.append(el('small','Inactive'))
+ else{const b=el('button','Mark incorrect');b.onclick=()=>actionUI(async()=>{if(confirm('Retire strategy #'+x.id+' from future reuse?'))await raw('strategy_reject',{id:x.id,confirmed:true})});row.append(b)}
+ const remove=el('button','Delete')
+ remove.onclick=()=>actionUI(async()=>{if(confirm('Delete strategy #'+x.id+'? Trial history stays.'))await raw('forget4',{id:x.id,confirmed:true})})
+ row.append(remove)
+ $('patterns3').append(row)}
+ for(const t of v.trials)$('trials3').append(el('div',t.at+' UTC · '+t.strategy+' · forecast '+Math.round(100*t.prior)+'% → '+(t.passed?'verified':'unverified')+' · '+t.duration+' ms · '+t.calls+' model calls','entry '+(t.passed?'ok':'warning')))
+}
+$('add3').onclick=()=>actionUI(async()=>{await raw('reminder',{label:$('label3').value,priority:+$('priority3').value,minutes:+$('minutes3').value});$('label3').value=''})
+$('quiet3').onclick=()=>actionUI(()=>raw('reminder',{start:+$('start3').value,end:+$('end3').value}))
+
+function classify4(x){
+ if(['error','blocked'].includes(x.level))return ['Blocked or failed','red4']
+ if(['security','policy','access'].includes(x.tool)&&x.level!=='permission')return ['Security warning','orange4']
+ if(x.level==='warning')return ['Uncertain','yellow4']
+ if(/plan|decision|forecast|prediction/i.test(x.tool+' '+x.summary)&&x.level!=='ok')return ['Planning','purple4']
+ if(x.level==='ok'&&/verified|readback|passed|matched/i.test(x.summary)&&!/unverified|failed|mismatch/i.test(x.summary))return ['Verified','green4']
+ return ['Evaluating','blue4']
+}
+let report4={}
+function paint4(r){
+ const p=r.pulse,h=p.hardware,m=p.model
+ const phase=r.mode!=='ready'?['Paused · '+r.mode,'red4']:r.pending.length?['Uncertain · approval due','yellow4']:r.foregroundActive||p.projects.some(x=>x.status==='running')?(/plan/i.test(r.activity)?['Planning','purple4']:['Evaluating','blue4']):['Resting','grey4']
+ status('phase4',phase[0]);$('phase4').className=phase[1]
+ $('pulseGrid').replaceChildren()
+ for(const [k,v,u,max] of [['CPU',h.cpu,'%',100],['GPU',h.gpu,'%',100],['VRAM',h.vram,' MiB',h.total],['RAM free',r.resources.ram,' GiB'],['First token',m.ttft_ms,' ms'],['Generation',m.tps?.toFixed(1),' tok/s']]){
+  const card=el('article','');card.append(el('small',k),el('strong',v==null?'—':v+u))
+  if(max&&v!=null){const bar=el('meter','');bar.max=max;bar.value=v;bar.setAttribute('aria-label',k);card.append(bar)}
+  $('pulseGrid').append(card)
+ }
+ status('active4','Luna Koil · '+(p.projects.map(x=>x.name+' / '+x.stage).join(' · ')||'No project queued'))
+ status('mood4',p.mood+' · Last hardware sample '+(h.at?new Date(h.at*1000).toLocaleTimeString():'pending'))
+ $('lessons4').replaceChildren(...p.lessons.map(x=>el('p',x.at+' UTC · '+x.summary)))
+ const due=p.schedule[0];status('due4',due?.remaining?due.remaining+' left · next eligible '+new Date(due.due*1000).toLocaleString():'Inactive')
+ $('notes4').replaceChildren()
+ for(const x of p.notes){
+  const row=el('div','','entry'),edit=el('button','Edit'),remove=el('button','Delete')
+  edit.onclick=()=>{$('topic4').value=x.topic;$('body4').value=x.body}
+  remove.onclick=()=>actionUI(async()=>{if(confirm('Delete this note?'))await raw('note4',{topic:x.topic,delete:true})})
+  row.append(el('b',x.topic),el('p',x.body),edit,remove);$('notes4').append(row)
+ }
+ report4={sample:'Latest matching audit events, up to 160',counts:{}}
+}
+$('filter4').onchange=monitor
+$('export4').onclick=()=>{if(!owner||Date.now()>=ownerExpires)return
+ const link=el('a','');link.href=URL.createObjectURL(new Blob([JSON.stringify(report4,null,2)],{type:'application/json'}));link.download='luna-summary.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+$('note4').onclick=()=>actionUI(async()=>{await raw('note4',{topic:$('topic4').value,body:$('body4').value});$('topic4').value='';$('body4').value=''})
+$('schedule4').onclick=()=>actionUI(async()=>{if(confirm('Authorize these local recurring reviews?'))await raw('pulse_config',{confirmed:true,minutes:+$('every4').value,count:+$('count4').value,cpu:+$('cpu4').value,gpu:+$('gpu4').value,ram:+$('ram4').value})})
+$('cancel4').onclick=()=>actionUI(()=>raw('pulse_config',{cancel:true}))
+$('pair4').onclick=()=>actionUI(async()=>{const x=await api('paired_lab',{text:$('marker4').value});status('result4',x.windowsVerified+' editor windows · Edge readback and OCR matched')})
+for(const [id,op] of [['register4','register'],['develop4','develop'],['lab4','fieldkit']])$(id).onclick=async()=>{
+ try{
+  if(op!=='fieldkit'&&!$('ack').checked)throw Error('Confirm the read-only scope first.')
+  const data=op==='fieldkit'?{label:$('screen4').value,rate:+$('rate4').value}:{project:$('path').value.trim()}
+  if(op==='develop')Object.assign(data,{files:$('files4').value.split(',').map(v=>v.trim()),goal:$('goal').value,checks:JSON.parse($('checks4').value||'{}')})
+  const x=await api(op,data)
+  if(op==='register')status('map4',JSON.stringify(x,null,2))
+  else status('taskstatus','Queued '+x.slice(0,10))
+ }catch(err){status('taskstatus',err.message)}
+}
+async function monitor(){
+ if(!owner||$('mind').hidden||refreshing)return
+ if(Date.now()>=ownerExpires){owner='';$('private').hidden=true;$('label3').value='';$('jobs').replaceChildren();$('events').replaceChildren();return}
+ refreshing=true
+ try{
+ const session=owner,r=await raw('mind',{query:$('query').value});if(!owner||session!==owner)return
+ $('private').hidden=false;paint3(r);paint4(r)
+ status('mode',r.mode.toUpperCase());status('panic',r.mode==='ready'?'Emergency Stop':r.mode.toUpperCase()+' · Emergency Stop')
+ status('tools',Object.entries(r.tools).map(([k,v])=>k+' · '+v).join('\n'))
+ if(!$('days').dataset.loaded){$('tone').value=r.tone;$('days').value=r.days;$('days').dataset.loaded='1'}
+ $('focus').replaceChildren()
+ for(const [label,value] of Object.entries({Objective:r.objective,Activity:r.activity,Expected:r.expected,Confidence:r.confidence,Next:r.next,Reasoning:JSON.stringify(r.reasoning||{}),Foreground:r.foregroundActive+' active request(s)',Emotion:r.signal3.state,Resources:r.resources.ram+' GiB RAM free · '+r.resources.disk+' GiB disk free'})){
+ $('focus').append(el('small',label.toUpperCase()),el('p',value))}
+ if(lastPending!==JSON.stringify(r.pending)){
+ lastPending=JSON.stringify(r.pending)
+ $('decisions').replaceChildren()
+ if(!r.pending.length)$('decisions').append(el('p','No approvals pending.'))
+ for(const p of r.pending){
+ $('decisions').append(el('p',p.action))
+ for(const action of ['Allow','Deny']){
+ const b=el('button',action)
+ b.onclick=()=>actionUI(async()=>{const v=await raw(action.toLowerCase(),{id:p.id});status('signal',action==='Allow'?'Action completed':'Denied');if(v?.windowClass)status('observation',JSON.stringify(v))})
+ $('decisions').append(b)}}}
+ $('timeline').replaceChildren()
+ for(const x of r.records){
+ const [label,cls]=classify4(x)
+ if($('filter4').value&&$('filter4').value!==label)continue
+ report4.counts[label]=(report4.counts[label]||0)+1
+ const row=el('div','','entry '+cls)
+ row.append(el('small',x.at+' · '+label.toUpperCase()+' · '+x.tool+' '+x.job),el('div',x.summary))
+ $('timeline').append(row)}
+ await refreshExperience().catch(()=>{});
+ }catch(err){status('signal',err.message)}finally{refreshing=false}
+}
+async function actionUI(fn){try{await fn();await monitor()}catch(err){status('signal',err.message)}}
+$('unlock').onclick=()=>actionUI(authenticate)
+$('lockMind').onclick=async()=>{const done=raw('lock');$('compare5').replaceChildren();for(const id of ['notes4','map4','active4','lessons4','mood4','due4','result4','pulseGrid'])$(id).replaceChildren();$('body4').value='';$('topic4').value='';owner='';ownerExpires=0;experienceLoaded=false;cache3='';for(const id of ['patterns3','trials3','goals3','summary3','advice3'])$(id).replaceChildren();$('jobs').replaceChildren();$('events').replaceChildren();lastPending='';$('private').hidden=true;for(const id of ['timeline','focus','decisions','observation','signal','query','personaSignal','strategyStats','experienceRows'])$(id).replaceChildren();$('query').value='';status('mode','Locked');try{await done;await loadState()}catch{status('signal','Server lock unconfirmed')}}
+$('observe').onclick=()=>actionUI(async()=>{await authenticate();status('observation',JSON.stringify(await api('observe'),null,2))})
+$('applyTone').onclick=()=>actionUI(()=>raw('preferences',{tone:$('tone').value}))
+$('saveDays').onclick=()=>actionUI(async()=>{if(confirm('Expire older monitoring records permanently?'))await raw('retention',{confirmed:true,days:$('days').value})})
+$('continueAll').onclick=()=>actionUI(async()=>{await authenticate();await raw('continue')})
+for(const [id,op] of [['panic','emergency'],['pauseAll','pause']])$(id).onclick=async()=>{
+ $('audio').pause()
+ try{const state=await raw(op);status('panic',state.toUpperCase()+' · Emergency Stop');await monitor()}catch{status('panic','Stop unconfirmed · check console')}}
+$('query').oninput=monitor
+setInterval(()=>{if(!owner||Date.now()>=ownerExpires)$('compare5').replaceChildren();monitor()},1500)
+
+function status(id,text){$(id).textContent=text}
+function el(tag,text,cls){const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x}
+async function voice(text){if(!$('voice').checked)return;try{const a=await api('voice',{text:text.slice(0,1000)});const audio=$('audio');audio.hidden=false;audio.src='data:audio/wav;base64,'+a.audio;await audio.play().catch(()=>status('chatstatus','Local voice ready. Press Play to listen.'))}catch(e){status('chatstatus','Local voice unavailable: '+e.message)}}async function loadHistory(){const rows=await api('history',{thread});$('history').replaceChildren();for(const r of rows){$('history').append(el('div',r.question,'bubble user'),el('div',r.answer,'bubble assistant'))}$('history').scrollTop=$('history').scrollHeight}
+async function send(){if(loading)return;const text=$('prompt').value.trim();if(!text)return;loading=true;$('send').disabled=true;$('prompt').value='';$('history').append(el('div',text,'bubble user'));status('chatstatus','Thinking locally…');try{const r=await api('chat',{thread,text});await loadHistory();status('chatstatus',r.model);voice(r.answer);await loadState()}catch(e){$('prompt').value=text;status('chatstatus',e.message)}finally{loading=false;$('send').disabled=false}}
+$('send').onclick=send;$('prompt').onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();send()}};
+$('new').onclick=()=>{if(loading)return;thread=crypto.randomUUID().replaceAll('-','');sessionStorage.setItem('lunaThread',thread);loadHistory().catch(e=>status('chatstatus',e.message))};
+$('threads').onchange=()=>{if(loading||!$('threads').value)return;thread=$('threads').value;sessionStorage.setItem('lunaThread',thread);loadHistory().catch(e=>status('chatstatus',e.message))};
+$('silence').onclick=()=>{$('audio').pause();$('audio').currentTime=0};
+$('remember').onclick=async()=>{try{await api('remember',{text:$('memory').value});$('memory').value='';status('memstatus','Saved locally.')}catch(e){status('memstatus',e.message)}};
+$('project').onchange=()=>{$('review').hidden=$('project').value!=='review'};
+$('index').onclick=async()=>{try{const r=await api('index',{project:$('path').value.trim()});$('indexout').textContent=r.count+' eligible files\n'+r.names.join('\n')}catch(e){$('indexout').textContent=e.message}};
+$('queue').onclick=async()=>{try{const review=$('project').value==='review';const j=await api('queue',{goal:$('goal').value.trim(),project:review?$('path').value.trim():'flutter-lab',readOnlyConfirmed:$('ack').checked});status('taskstatus','Queued '+j);await loadState()}catch(e){status('taskstatus',e.message)}};
+$('edit').onclick=async()=>{const b=$('edit');b.disabled=true;$('editout').textContent='Generating scratch edit locally...';try{const r=await api('scratch_edit',{examples:$('examples3').value.trim()?JSON.parse($('examples3').value):null,project:$('path').value.trim(),file:$('editfile').value.trim(),goal:$('goal').value.trim(),readOnlyConfirmed:$('ack').checked&&$('project').value==='review'});$('editout').textContent=r.verdict+'\nOriginal unchanged: '+r.originalUnchanged+'\n'+r.folder+'\n\n'+r.diff}catch(e){$('editout').textContent=e.message}finally{b.disabled=false}};async function loadState(){const session=owner,d=await api('state');if(session!==owner)return;const old=$('threads').value;$('threads').replaceChildren(new Option('Previous chats',''));for(const t of d.threads)$('threads').append(new Option(t.title,t.thread));$('threads').value=d.threads.some(t=>t.thread===thread)?thread:old;$('jobs').replaceChildren();for(const j of d.jobs){const row=el('div','','job');row.append(el('b',j.status.toUpperCase()+' · '+j.stage),el('p',j.goal),el('small',j.project+' · attempt '+j.attempts),el('pre',j.folder));const actions=el('div','','row');if(['queued','running'].includes(j.status)){const b=el('button','Stop');b.onclick=()=>api('stop',{id:j.id}).then(loadState).catch(e=>status('taskstatus',e.message));actions.append(b)}if(['paused','failed'].includes(j.status)&&j.attempts<3){const b=el('button','Resume');b.onclick=()=>api('resume',{id:j.id}).then(loadState).catch(e=>status('taskstatus',e.message));actions.append(b)}if(j.worktree&&['verified','review'].includes(j.status)){
+ const b=el('button','Compare scratch files')
+ b.onclick=async()=>{
+  const view=$('compare5'),session=owner
+  view.replaceChildren()
+  try{
+   const rows=await raw('review5',{id:j.id})
+   if(!owner||session!==owner||Date.now()>=ownerExpires)return
+   const close=el('button','Close comparison')
+   close.onclick=()=>view.replaceChildren()
+   view.append(close,el('p','Current scratch files · review only. Check both versions before using a change.'))
+   for(const file of rows){
+    const columns=el('div','','grid')
+    for(const [name,value] of [['Owner snapshot',file.before??'(new file)'],['Candidate',file.after]]){
+     const pane=el('div','');pane.style.minWidth='0'
+     pane.append(el('small',name),el('pre',value));columns.append(pane)}
+    view.append(el('h3',file.path),columns)}
+  }catch(err){status('taskstatus',err.message)}
+ }
+ actions.append(b)}
+row.append(actions);$('jobs').append(row)}$('events').textContent=d.events.slice().reverse().map(x=>x.at+' · '+x.detail).join('\n');}
+function renderPreview(p){$('draft').textContent=p.draft;$('steps').textContent=p.rows.map(x=>x.status.toUpperCase()+' · '+x.line+' — '+x.detail).join('\n');$('eventcount').textContent=p.events+' mapped events · 0 OS events injected';status('desktopstatus','Luna Hands simulation completed.')}
+$('preview').onclick=async()=>{try{renderPreview(await api('desktop_preview',{commands:$('commands').value}))}catch(e){status('desktopstatus',e.message)}};
+$('plan').onclick=async()=>{const b=$('plan');b.disabled=true;status('desktopstatus','Planning locally…');try{const p=await api('desktop_plan',{goal:$('desktopgoal').value});$('commands').value=p.commands;renderPreview(p.preview)}catch(e){status('desktopstatus',e.message)}finally{b.disabled=false}};
+$('native').onclick=async()=>{const text=$('draft').textContent;if(!text||text.length>500){$('nativeout').textContent='First validate a non-empty draft of up to 500 characters.';return}if(!confirm('Replay the displayed draft in Luna’s private Windows editor? No other app will receive input.'))return;try{const r=await api('native_editor',{text,confirmed:true,ocr:$('ocr').checked});$('nativeout').textContent=r.mode+'\n'+r.text+'\n'+r.events+' mapped events; no global input. OCR '+r.ocr+' · Visual change '+r.visualChange}catch(e){$('nativeout').textContent=e.message}};async function health(){try{const r=await api('health');$('health').textContent=r.local==='offline'?'MODEL OFFLINE':'LOCAL · READY';$('system').textContent=JSON.stringify(r,null,2);visionEnabled=!!r.vision;$('runVision').disabled=!visionEnabled||!visionData;status('visionMode',visionEnabled?'Local vision mode ready.':'Start-Luna.cmd -Vision loads the existing projector; normal text mode is unchanged.')}catch(e){$('health').textContent='SESSION UNAVAILABLE';$('system').textContent=e.message}}
+$('refresh').onclick=health;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t===b)));for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==b.dataset.tab});
+
+let experienceLoaded=false
+function drawReason(r){$('reasonCards').replaceChildren();for(const a of r.attempts||[]){const row=el('div','','entry '+(a.status==='verified'?'ok':'warning'));row.append(el('small','ATTEMPT '+a.attempt+' / ALTERNATIVE '+(a.alternative||'?')),el('div',(a.operations||[]).join(' → ')||a.status),el('div','Predicted '+(a.predicted||'?')+' ('+(a.prediction_source||'model')+') · actual '+(a.actual||'?')),el('div','Verifier '+(a.expected_match===true?'PASS':a.expected_match===false?'FAIL':'not run')));$('reasonCards').append(row)}}
+$('runReasoning').onclick=async()=>{const b=$('runReasoning');b.disabled=true;status('reasonStatus','Preparing scoped approval…');try{const data=JSON.parse($('reasonData').value),contract=JSON.parse($('reasonExpected').value);const params={goal:$('reasonGoal').value.trim(),data};if($('verifyKind').value==='criteria')params.criteria=contract;else params.expected=contract;const r=await api('reasoning_lab',params);status('reasonStatus',r.status.toUpperCase()+' · '+r.confidence);status('reasonOutput',JSON.stringify({output:r.output,evidence:r.evidence,elapsedMs:r.elapsedMs,recall:r.recallReceipt},null,2));drawReason(r);await monitor()}catch(e){status('reasonStatus',e.message)}finally{b.disabled=false}}
+$('verifyKind').onchange=()=>{$('reasonExpected').value=$('verifyKind').value==='criteria'?'[{"check":"type","value":"object"}]':'{"north":12,"south":3}'}
+$('runBrowser').onclick=async()=>{const b=$('runBrowser');b.disabled=true;status('browserOutput','Awaiting one-shot approval…');try{const r=await api('browser_lab',{text:$('browserText').value});status('browserOutput',JSON.stringify(r,null,2))}catch(e){status('browserOutput',e.message)}finally{b.disabled=false}}
+function paintExperience(r){const s=r.settings;if(!experienceLoaded){for(const [id,k] of [['learnOpt','learning'],['emotionOpt','emotion'],['curiosityOpt','curiosity'],['proactiveOpt','proactive']])$(id).checked=s[k];$('restInterval').value=s.rest_minutes;experienceLoaded=true}
+const sig=r.signal;status('personaSignal',[sig.state,sig.curiosity,sig.rest_due?'Rest reminder due':null,sig.proactive_prompt,r.failures?.length?'Separate failure records: '+r.failures.length:null].filter(Boolean).join(' · '));
+$('strategyStats').replaceChildren();for(const x of r.recall||[]){const row=el('div','','entry '+(x.promotion_eligible?'ok':'warning'));const p=el('progress','');p.max=1;p.value=x.pass_rate;p.setAttribute('aria-label','Verified pass rate');row.append(el('b',x.strategy+' · '+x.verifier),p,el('div',Math.round(x.pass_rate*100)+'% pass · '+x.samples+' verified sample(s) · '+(x.promotion_eligible?'eligible for recall':'not promoted')),el('small','Earlier/later observed pass rate: '+(x.earlier_pass_rate??'n/a')+' / '+(x.later_pass_rate??'n/a')));$('strategyStats').append(row)}}
+async function refreshExperience(){if(!owner)return;paintExperience(await raw('experience_status'))}
+$('savePersona').onclick=()=>actionUI(async()=>{await authenticate();await raw('experience_config',{learning:$('learnOpt').checked,emotion:$('emotionOpt').checked,curiosity:$('curiosityOpt').checked,proactive:$('proactiveOpt').checked,rest_minutes:Number($('restInterval').value)});experienceLoaded=false;await refreshExperience();status('personaStatus','Saved. Simulated states and local evidence only.')})
+$('loadExperience').onclick=()=>actionUI(async()=>{await authenticate();await refreshExperience();const rows=await raw('experience_review');const failures=await raw('experience_failure_review');$('experienceRows').replaceChildren();for(const f of failures){const row=el('div','','entry warning');row.append(el('span','Failure memory · '+f.strategy+' · '+f.category+' (not a passed verifier)'));const b=el('button','Remove failure');b.onclick=()=>actionUI(async()=>{if(confirm('Remove this failure record?')){await raw('experience_delete',{confirmed:true,record_id:f.id,category:'failure'});$('loadExperience').click()}});row.append(b);$('experienceRows').append(row)}for(const r of rows){const row=el('div','','entry '+(r.passed?'ok':'warning'));row.append(el('span',r.strategy+' · '+r.verifier+' · '+(r.passed?'passed':'failed')));const b=el('button','Remove record');b.onclick=()=>actionUI(async()=>{if(confirm('Remove this evidence record?')){await raw('experience_delete',{confirmed:true,record_id:r.id});$('loadExperience').click()}});row.append(b);$('experienceRows').append(row)}})
+
+let visionEnabled=false,visionData=''
+$('visionFile').onchange=async()=>{visionData='';$('runVision').disabled=true;$('visionPreview').hidden=true;const file=$('visionFile').files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('Image too large');const image=await createImageBitmap(file);try{const c=document.createElement('canvas');for(const limit of [512,384,256,192]){const scale=Math.min(1,limit/Math.max(image.width,image.height));c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));c.getContext('2d').drawImage(image,0,0,c.width,c.height);const data=c.toDataURL('image/png');if(data.length<349000){visionData=data.split(',')[1];$('visionPreview').src=data;$('visionPreview').hidden=false;break}}}finally{image.close()}if(!visionData)throw Error('Crop is too large; choose a smaller screenshot');$('runVision').disabled=!visionEnabled;status('visionResult','Preview ready. Only the displayed crop will be analyzed.')}catch(e){status('visionResult',e.message)}}
+$('runVision').onclick=async()=>{const b=$('runVision');b.disabled=true;status('visionResult','Awaiting scope approval…');try{const r=await api('vision_lab',{image:visionData,text:$('visionQuestion').value.trim()});status('visionResult',r.answer+'\n\n'+r.scope)}catch(e){status('visionResult',e.message)}finally{b.disabled=!visionEnabled||!visionData}}
+health();loadHistory().catch(e=>status('chatstatus',e.message));loadState().catch(()=>{});setInterval(()=>loadState().catch(()=>{}),2500);
+</script></body></html>

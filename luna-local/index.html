@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luna · Local chat</title>
+<style>
+*{box-sizing:border-box}body{background:#10121a;color:#ededfa;font:16px/1.55 system-ui;margin:auto;max-width:850px;padding:0 20px;display:flex;flex-direction:column;height:100dvh}
+header,form{display:flex;align-items:center;gap:12px;padding:16px 0}strong{font-size:24px;margin-right:auto}small,summary,label{color:#bfb9e4}main{overflow:auto;flex:1;padding:16px 0}
+article{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;padding:14px 18px;border-radius:18px;background:#1c202e;max-width:94%}article.user{margin-left:auto;background:#302b49;width:fit-content}
+button,textarea{font:inherit;border-radius:13px;border:1px solid #45465b;background:#191d2a;color:inherit;padding:10px}button,summary{cursor:pointer}button:hover{border-color:#c1adff}textarea{width:100%;resize:vertical}form button,details button{background:#c6b7ff;color:#161322;font-weight:600}details[open]{overflow:auto;max-height:50vh}footer{font-size:13px;color:#aaaac2;padding-bottom:10px}
+</style>
+<header><strong>☾ Luna</strong><small>Local chat</small><button id="fresh">New chat</button></header>
+<details><summary>Personality &amp; memory</summary>
+<label>Personality<textarea id="persona" maxlength="600" rows="3"></textarea></label>
+<label>Remember across chats<textarea id="notes" maxlength="600" rows="3"></textarea></label>
+<button id="save">Save settings</button></details>
+<main aria-live="polite"></main><div role="status" id="notice"></div>
+<form><textarea id="draft" required maxlength="1500" placeholder="Message Luna…" aria-label="Message"></textarea><button>Send</button></form>
+<footer>Enter to send · Shift + Enter for a new line · Chats stored locally in plain text</footer>
+<script>
+const get=id=>document.getElementById(id), main=document.querySelector('main'), key=location.hash.slice(1)
+let pending=false
+async function run(op){
+ if(pending)return
+ pending=true
+ get('notice').textContent=op==='ask'?'Luna is thinking…':''
+ document.querySelectorAll('button,textarea').forEach(e=>e.disabled=true)
+ try{
+ const r=await fetch('/api',{method:'POST',headers:{authorization:key},body:JSON.stringify({op,text:get('draft').value,persona:get('persona').value,notes:get('notes').value})})
+ if(!r.ok)throw Error()
+ const s=await r.json()
+ if(op==='read'){get('persona').value=s.persona;get('notes').value=s.notes}
+ main.replaceChildren()
+ function add(who,text){const a=document.createElement('article');a.className=who;a.textContent=text;main.append(a)}
+ if(!s.history.length)add('luna','What would you like to work on today?')
+ for(const turn of s.history){add('user',turn.question);add('luna',turn.answer)}
+ main.scrollTop=main.scrollHeight
+ if(op==='ask'||op==='new')get('draft').value=''
+ get('notice').textContent=op==='save'?'Settings saved.':''
+ }catch{get('notice').textContent='Request failed. Check the launcher, reopen Luna or try a shorter message.'}
+ finally{pending=false;document.querySelectorAll('button,textarea').forEach(e=>e.disabled=false);get('draft').focus()}
+}
+get('fresh').onclick=()=>run('new')
+get('save').onclick=()=>run('save')
+document.querySelector('form').onsubmit=e=>{e.preventDefault();if(get('draft').value.trim())run('ask')}
+get('draft').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.querySelector('form').requestSubmit()}}
+run('read')
+</script></html>
